@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>phases</title>
+    <link rel="icon" href="moon-transparent.png" type="image/png">
+    <style>
+        /* CSS stuff */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            background-color: #631748;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* loading screen boi */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #631748;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+            transition: opacity 0.8s ease-out;
+        }
+
+        /* spinner */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* idiot */
+        .prompt-text {
+            color: #ffffff;
+            font-size: 14px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .prompt-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ani */
+        #main-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s ease-in;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 60px 20px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* dashboard */
+        .dashboard {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 300px 300px 400px;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* cards styling */
+        .card {
+            background-color: #7a285f;
+            border: 1px solid #96366f;
+            border-radius: 4px;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        .card-header {
+            font-size: 11px;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #141414;
+            padding-bottom: 5px;
+        }
+
+        /* abt me card */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: #222;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-info h2 {
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        .pronouns {
+            margin-top: 2px;
+            font-size: 11px;
+            color: #ffffff;
+        }
+
+        .status-dot {
+            font-size: 11px;
+            color: #ffffff;
+        }
+
+        .status-dot::before {
+            content: "●";
+            color: #ff3333;
+            position: relative;
+            left: -3px;
+            margin-right: 5px;
+        }
+
+        .sub-bar {
+            background: #111;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-left: 2px solid #ff3366;
+            margin-bottom: 15px;
+        }
+
+        .bio-text {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #631748;
+            border: 1px solid #631748;
+            color: #ffffff;
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 2px;
+        }
+
+        /* socials and friends */
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid #121212;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .social-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .social-icon {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .github-icon {
+            filter: brightness(0) invert(1);
+        }
+
+        a.list-item:hover {
+            color: #ffffff;
+            background: #631748;
+            padding-left: 5px;
+        }
+
+        .list-item .value {
+            color: #ffffff;
+        }
+
+        /* MUSICAAAAAAA */
+        .player-now-playing {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .album-art {
+            width: 60px;
+            height: 60px;
+            background: #181818;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .track-meta h3 {
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .track-meta p {
+            font-size: 12px;
+            color: #ffffff;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #631748;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .player-status {
+            min-height: 14px;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-size: 11px;
+        }
+
+        .track-list {
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .track-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #121212;
+        }
+
+        .track-row:hover,
+        .track-row.active {
+            background: #631748;
+            color: #ffffff;
+        }
+
+        .track-num {
+            color: #ffffff;
+            width: 20px;
+        }
+
+        /* SO IT FUCKING WORKS */
+        @media (max-width: 1000px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                padding-bottom: 40px;
+            }
+
+            #main-content {
+                overflow-y: scroll;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!--gate screen -->
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <div class="prompt-text" id="prompt">click anywhere lol</div>
+    </div>
+
+    <!--white dots lol -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- main layout  -->
+    <div id="main-content">
+        <div class="dashboard">
+
+            <!-- left: socials and friends -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- ABOUT CARD -->
+                <div class="card">
+                    <div class="card-header">about</div>
+                    <div class="profile-section">
+                        <div class="avatar"><img src="img bru/klaviertin.PNG" alt="klavier gavin img"></div>
+                        <div class="profile-info">
+                            <h2>phases</h2>
+                            <div class="pronouns">she/her</div>
+                            <div class="status-dot">im never online</div>
+                        </div>
+                    </div>
+                    <div class="bio-text">
+                        hi, i'm phases! I spend my freetime building websites and learning more about web development. <br>
+                        When I'm away from the keyboard, you'll probably find me chatting or studying. <br>
+                        "Achtung baby! Today we play it my way!" - Klavier Gavin
+                    </div>
+                    <div class="tags">
+                        <span class="tag">web dev</span>
+                        <span class="tag">html</span>
+                        <span class="tag">css</span>
+                        <span class="tag">javascript</span>
+                        <span class="tag">ace attorney</span>
+                    </div>
+                </div>
+
+                <!-- SOCIALS  -->
+                <div class="card">
+                    <div class="card-header">socials</div>
+                    <a href="https://www.tiktok.com/@peteyssecretlabb" target="_blank" rel="noopener noreferrer" class="list-item" title="https://www.tiktok.com/@peteyssecretlabb">
+                        <span class="social-name"><img src="img bru/tiktok.png" alt="TikTok" class="social-icon"></span>
+                        <span class="value">@peteyssecretlab</span>
+                    </a>
+                    <a href="https://discord.gg/jkpTUYDb3u" target="_blank" rel="noopener noreferrer" class="list-item" title="https://discord.gg/jkpTUYDb3u">
+                        <span class="social-name"><img src="img bru/discord.png" alt="Discord" class="social-icon"></span>
+                        <span class="value">@peteyandson</span>
+                    </a>
+                    <a href="https://github.com/ihearthotmoks-yk" target="_blank" rel="noopener noreferrer" class="list-item" title="https://github.com/ihearthotmoks-yk">
+                        <span class="social-name"><img src="img bru/github.png" alt="GitHub" class="social-icon github-icon"></span>
+                        <span class="value">@ihearthotmoms-yk <br>(NEW GIT ACC)</span>
+                    </a>
+                    <a href="mailto:gghcia@gmail.com" class="list-item" title="Send email">
+                        <span class="social-name"><img src="img bru/gmail.png" alt="Email" class="social-icon"></span>
+                        <span class="value">gghcia@gmail.com</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- FRIENDS -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="card" style="height: 100%;">
+                    <div class="card-header">friends</div>
+                    <a href="https://x.com/NaturalK1t" target="_blank" class="list-item">
+                        <span>Koya (EYE4)</span>
+                        <span class="value">↗</span>
+                    </a>
+                    <a href=" https://nyverin.straw.page/" target="_blank" class="list-item">
+                        <span>Lyn (Yuki)</span>
+                        <span class="value">↗</span>
+                    </a>
+                    <div class="list-item"><span>Seer</span></div>
+                   <a href="https://www.tiktok.com/@mackneedsnack" target="_blank" class="list-item">
+                        <span>Mac n Cheeks (Mac)</span>
+                        <span class="value">↗</span>
+                    </a>
+                    <a href="https://harucurez.straw.page/" target="_blank" class="list-item">
+                        <span>Haru</span>
+                        <span class="value">↗</span>
+                    </a>
+                    <a href="https://discord.gg/H5MycBtxqU" target="_blank" class="list-item">
+                        <span>Jaden (Rayne)</span>
+                        <span class="value">↗</span>
+                    </a>
+                       <div class="list-item"><span>Thea</span></div>
+                        <a href="https://moongazerlily.straw.page/" target="_blank" class="list-item">
+                            <span>Moonie</span>
+                            <span class="value">↗</span>
+                        </a>
+                        <a href="https://dreamcore-dolls.straw.page/" target="_blank" class="list-item">
+                            <span>Noir (DDC)</span>
+                            <span class="value">↗</span>
+                            <a href="https://viktorrules.straw.page/" target="_blank" class="list-item">
+                            <span>Charles</span>
+                            <span class="value">↗</span>
+                        </a>
+                        <a href="https://manjuxangel.straw.page/" target="_blank" class="list-item">
+                            <span>Manju</span>
+                            <span class="value">↗</span>
+                        </a>
+                </div>
+            </div>
+
+            <!-- MUSIC -->
+            <div>
+                <div class="card">
+                    <div class="card-header">music - <span id="header-track-title">no song yet bro</span></div>
+                    <div class="player-now-playing">
+                        <div class="album-art" id="player-art">
+                            <img src="img bru/lades.jpeg" alt="Album Art">
+                        </div>
+                        <div class="track-meta">
+                            <h3 id="current-title">no song yet bro</h3>
+                            <p id="current-artist">n/a</p>
+                        </div>
+                    </div>
+
+                    <div class="player-controls">
+                        <span id="time-current">0:00</span>
+
+                        <audio id="audio-element" preload="metadata"></audio>
+
+                        <button id="play-btn"
+                            style="background:none; border:none; color:#fff; font-family:monospace; cursor:pointer; font-size:14px; padding:0 10px;">[PLAY]</button>
+                        <span id="time-total">0:00</span>
+                    </div>
+                    <p class="player-status" id="player-status" role="status" aria-live="polite"></p>
+
+                    <!-- songs brooooo -->
+                    <div class="track-list" id="playlist-container">
+
+                        <div class="track-row active" data-src="songs/lades.mp3" data-title="La Despedida"
+                            data-artist="Daddy Yankee" data-art-image="img bru/lades.jpeg">
+                            <span class="track-num">01</span>
+                            <div>
+                                <div>La Despedida</div>
+                                <div style="font-size:10px; color:#fff;">Daddy Yankee</div>
+                            </div>
+                        </div>
+
+                        <div class="track-row" data-src="songs/britney.mp3" data-title="(You Drive Me) Crazy"
+                            data-artist="Britney Spears" data-art-image="img bru/britney.png">
+                            <span class="track-num">02</span>
+                            <div>
+                                <div>(You Drive Me) Crazy</div>
+                                <div style="font-size:10px; color:#fff;">Britney Spears</div>
+                            </div>
+                        </div>
+
+                        <div class="track-row" data-src="songs/nsync.mp3" data-title="It's Gonna Be Me"
+                            data-artist="*NSYNC" data-art-image="img bru/nsync.jpeg">
+                            <span class="track-num">03</span>
+                            <div>
+                                <div>It's Gonna Be Me</div>
+                                <div style="font-size:10px; color:#fff;">*NSYNC</div>
+                            </div>
+                        </div>
+
+                        <div class="track-row" data-src="songs/weezer.mp3" data-title="Mexican Fender"
+                            data-artist="Weezer" data-art-image="img bru/mexican.png">
+                            <span class="track-num">04</span>
+                            <div>
+                                <div>Mexican Fender</div>
+                                <div style="font-size:10px; color:#fff;">Weezer</div>
+                            </div>
+                        </div>
+
+                        <div class="track-row" data-src="songs/bon jovi.mp3" data-title="Livin' On A Prayer"
+                            data-artist="Bon Jovi" data-art-image="img bru/livin.jpg">
+                            <span class="track-num">05</span>
+                            <div>
+                                <div>Livin' On A Prayer</div>
+                                <div style="font-size:10px; color:#fff;">Bon Jovi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- js stuff -->
+        <script>
+            // ---  Loading Screen Logic ---
+            const loadingScreen = document.getElementById('loading-screen');
+            const promptText = document.getElementById('prompt');
+            const mainContent = document.getElementById('main-content');
+
+            setTimeout(() => {
+                promptText.classList.add('visible');
+
+                loadingScreen.addEventListener('click', () => {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                        mainContent.style.visibility = 'visible';
+                        mainContent.style.opacity = '1';
+                    }, 800);
+                });
+            }, 5000);
+
+            // --- : Floating White Particles Logic ---
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const particleCount = 60;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.3;
+                    this.speedY = (Math.random() - 0.5) * 0.3;
+                    this.alpha = Math.random() * 0.5 + 0.2;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x < 0) this.x = canvas.width;
+                    if (this.x > canvas.width) this.x = 0;
+                    if (this.y < 0) this.y = canvas.height;
+                    if (this.y > canvas.height) this.y = 0;
+                }
+                draw() {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animateParticles);
+            }
+
+            initParticles();
+            animateParticles();
+
+            // --- 4: Interactive Music Player Logic ---
+            const audio = document.getElementById('audio-element');
+            const playBtn = document.getElementById('play-btn');
+            const timeCurrent = document.getElementById('time-current');
+            const timeTotal = document.getElementById('time-total');
+            const currentTitle = document.getElementById('current-title');
+            const currentArtist = document.getElementById('current-artist');
+            const headerTrackTitle = document.getElementById('header-track-title');
+            const playerArt = document.getElementById('player-art');
+            const playerStatus = document.getElementById('player-status');
+            const trackRows = document.querySelectorAll('.track-row');
+            const localFilePlaybackMessage = 'Open this page with VS Code Live Server or a web host to play music.';
+
+            function loadTrack(row) {
+                trackRows.forEach(r => r.classList.remove('active'));
+                row.classList.add('active');
+
+                audio.src = row.dataset.src;
+                audio.load();
+                currentTitle.textContent = row.dataset.title;
+                currentArtist.textContent = row.dataset.artist;
+                headerTrackTitle.textContent = row.dataset.title;
+                timeCurrent.textContent = '0:00';
+                timeTotal.textContent = '0:00';
+                playerStatus.textContent = '';
+                const imageSource = row.dataset.artImage;
+                if (imageSource) {
+                    const image = document.createElement('img');
+                    image.src = imageSource;
+                    image.alt = 'Album Art';
+                    playerArt.replaceChildren(image);
+                } else {
+                    playerArt.textContent = row.dataset.art || '';
+                }
+            }
+
+            function updatePlayButton() {
+                playBtn.textContent = audio.paused ? '[PLAY]' : '[PAUSE]';
+            }
+
+            function playAudio() {
+                playerStatus.textContent = '';
+                audio.play().catch(error => {
+                    updatePlayButton();
+                    playerStatus.textContent = window.location.protocol === 'file:'
+                        ? localFilePlaybackMessage
+                        : error.name === 'NotAllowedError'
+                            ? 'Playback was blocked by the browser. Click PLAY to try again.'
+                            : `Could not play this track: ${error.message}`;
+                    console.error('Audio playback failed:', error);
+                });
+            }
+
+            // loads first song boiii
+            if (trackRows.length > 0) {
+                loadTrack(trackRows[0]);
+            }
+
+            playBtn.addEventListener('click', () => {
+                if (audio.paused) {
+                    playAudio();
+                } else {
+                    audio.pause();
+                }
+            });
+
+            trackRows.forEach(row => {
+                row.addEventListener('click', () => {
+                    loadTrack(row);
+                    playAudio();
+                });
+            });
+
+            function formatTime(secs) {
+                if (!Number.isFinite(secs)) return "0:00";
+                const minutes = Math.floor(secs / 60);
+                const seconds = Math.floor(secs % 60);
+                return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            }
+
+            audio.addEventListener('play', updatePlayButton);
+            audio.addEventListener('pause', updatePlayButton);
+
+            audio.addEventListener('timeupdate', () => {
+                timeCurrent.textContent = formatTime(audio.currentTime);
+            });
+
+            audio.addEventListener('loadedmetadata', () => {
+                timeTotal.textContent = formatTime(audio.duration);
+            });
+
+            audio.addEventListener('error', () => {
+                const messages = {
+                    2: 'Network error while loading the MP3.',
+                    3: 'The MP3 could not be decoded.',
+                    4: 'The MP3 file could not be found or is unsupported.'
+                };
+                const code = audio.error ? audio.error.code : 0;
+                playerStatus.textContent = window.location.protocol === 'file:'
+                    ? localFilePlaybackMessage
+                    : messages[code] || 'Unable to load this MP3.';
+                updatePlayButton();
+                console.error('Audio file error:', audio.error);
+            });
+
+            audio.addEventListener('ended', () => {
+                let activeRowIndex = Array.from(trackRows).findIndex(r => r.classList.contains('active'));
+                let nextRowIndex = (activeRowIndex + 1) % trackRows.length;
+                loadTrack(trackRows[nextRowIndex]);
+                playAudio();
+            });
+        </script>

@@ -24,6 +24,40 @@
             overflow: hidden;
         }
 
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -25%;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 20% 35%, rgba(138, 44, 104, 0.75), transparent 48%),
+                radial-gradient(ellipse at 75% 30%, rgba(154, 60, 120, 0.8), transparent 50%),
+                radial-gradient(ellipse at 55% 75%, rgba(120, 35, 90, 0.7), transparent 48%);
+            filter: blur(55px);
+            animation:
+                aurora-drift 24s ease-in-out infinite alternate,
+                aurora-shimmer 12s ease-in-out infinite;
+        }
+
+        @keyframes aurora-drift {
+            from {
+                transform: translate(-4%, -2%) rotate(-5deg) scale(1);
+            }
+            to {
+                transform: translate(4%, 2%) rotate(5deg) scale(1.12);
+            }
+        }
+
+        @keyframes aurora-shimmer {
+            0%, 100% {
+                opacity: 0.35;
+            }
+            50% {
+                opacity: 0.9;
+            }
+        }
+
         /* loading screen boi */
         #loading-screen {
             position: fixed;
@@ -477,36 +511,85 @@
                     <!-- songs brooooo -->
                     <div class="track-list" id="playlist-container">
 
-                        <div class="track-row active" data-src="songs/o%20girlfriend.mp3" data-title="O Girlfriend"
-                            data-artist="Weezer" data-art-image="img bru/weezer green.png">
+                        <div class="track-row active" data-src="songs/larger%20than%20life.mp3"
+                            data-title="Larger Than Life" data-artist="Backstreet Boys"
+                            data-art-image="img bru/backstreet.jpg">
                             <span class="track-num">01</span>
+                            <div>
+                                <div>Larger Than Life</div>
+                                <div style="font-size:10px; color:#fff;">Backstreet Boys</div>
+                            </div>
+                        </div>
+
+                        <div class="track-row" data-src="songs/island%20in%20the%20sun.mp3"
+                            data-title="Island in the Sun" data-artist="Weezer"
+                            data-art-image="img bru/weezer green.png">
+                            <span class="track-num">02</span>
+                            <div>
+                                <div>Island in the Sun</div>
+                                <div style="font-size:10px; color:#fff;">Weezer</div>
+                            </div>
+                        </div>
+
+                        <div class="track-row" data-src="songs/o%20girlfriend.mp3" data-title="O Girlfriend"
+                            data-artist="Weezer" data-art-image="img bru/weezer green.png">
+                            <span class="track-num">03</span>
                             <div>
                                 <div>O Girlfriend</div>
                                 <div style="font-size:10px; color:#fff;">Weezer</div>
                             </div>
                         </div>
 
+                        <div class="track-row" data-src="songs/everybody.mp3"
+                            data-title="Everybody (Backstreet’s Back)" data-artist="Backstreet Boys"
+                            data-art-image="img bru/backstreets back.jpg">
+                            <span class="track-num">04</span>
+                            <div>
+                                <div>Everybody (Backstreet’s Back)</div>
+                                <div style="font-size:10px; color:#fff;">Backstreet Boys</div>
+                            </div>
+                        </div>
+
                         <div class="track-row" data-src="songs/lades.mp3" data-title="La Despedida"
                             data-artist="Daddy Yankee" data-art-image="img bru/lades.jpeg">
-                            <span class="track-num">02</span>
+                            <span class="track-num">05</span>
                             <div>
                                 <div>La Despedida</div>
                                 <div style="font-size:10px; color:#fff;">Daddy Yankee</div>
                             </div>
                         </div>
 
+                        <div class="track-row" data-src="songs/gimme%20gimme%20gimme.mp3"
+                            data-title="Gimme! Gimme! Gimme!" data-artist="ABBA"
+                            data-art-image="img bru/abba blue.jpeg">
+                            <span class="track-num">06</span>
+                            <div>
+                                <div>Gimme! Gimme! Gimme!</div>
+                                <div style="font-size:10px; color:#fff;">ABBA</div>
+                            </div>
+                        </div>
+
                         <div class="track-row" data-src="songs/britney.mp3" data-title="(You Drive Me) Crazy"
                             data-artist="Britney Spears" data-art-image="img bru/britney.png">
-                            <span class="track-num">03</span>
+                            <span class="track-num">07</span>
                             <div>
                                 <div>(You Drive Me) Crazy</div>
                                 <div style="font-size:10px; color:#fff;">Britney Spears</div>
                             </div>
                         </div>
 
+                        <div class="track-row" data-src="songs/beverly%20hills.mp3" data-title="Beverly Hills"
+                            data-artist="Weezer" data-art-image="img bru/make believe.jpg">
+                            <span class="track-num">08</span>
+                            <div>
+                                <div>Beverly Hills</div>
+                                <div style="font-size:10px; color:#fff;">Weezer</div>
+                            </div>
+                        </div>
+
                         <div class="track-row" data-src="songs/nsync.mp3" data-title="It's Gonna Be Me"
                             data-artist="*NSYNC" data-art-image="img bru/nsync.jpeg">
-                            <span class="track-num">04</span>
+                            <span class="track-num">09</span>
                             <div>
                                 <div>It's Gonna Be Me</div>
                                 <div style="font-size:10px; color:#fff;">*NSYNC</div>
@@ -515,7 +598,7 @@
 
                         <div class="track-row" data-src="songs/weezer.mp3" data-title="Mexican Fender"
                             data-artist="Weezer" data-art-image="img bru/mexican.png">
-                            <span class="track-num">05</span>
+                            <span class="track-num">10</span>
                             <div>
                                 <div>Mexican Fender</div>
                                 <div style="font-size:10px; color:#fff;">Weezer</div>
@@ -524,7 +607,7 @@
 
                         <div class="track-row" data-src="songs/bon jovi.mp3" data-title="Livin' On A Prayer"
                             data-artist="Bon Jovi" data-art-image="img bru/livin.jpg">
-                            <span class="track-num">06</span>
+                            <span class="track-num">11</span>
                             <div>
                                 <div>Livin' On A Prayer</div>
                                 <div style="font-size:10px; color:#fff;">Bon Jovi</div>
@@ -534,19 +617,19 @@
                         <div class="track-row" data-src="songs/cant%20make%20you%20love%20me.mp3"
                             data-title="Can't Make You Love Me" data-artist="Britney Spears"
                             data-art-image="img bru/oops i did it again.png">
-                            <span class="track-num">07</span>
+                            <span class="track-num">12</span>
                             <div>
                                 <div>Can't Make You Love Me</div>
                                 <div style="font-size:10px; color:#fff;">Britney Spears</div>
                             </div>
                         </div>
 
-                        <div class="track-row" data-src="songs/island%20in%20the%20sun.mp3"
-                            data-title="Island in the Sun" data-artist="Weezer"
-                            data-art-image="img bru/weezer green.png">
-                            <span class="track-num">08</span>
+                        <div class="track-row" data-src="songs/the%20damage%20in%20your%20heart.mp3"
+                            data-title="The Damage In Your Heart" data-artist="Weezer"
+                            data-art-image="img bru/make believe.jpg">
+                            <span class="track-num">13</span>
                             <div>
-                                <div>Island in the Sun</div>
+                                <div>The Damage In Your Heart</div>
                                 <div style="font-size:10px; color:#fff;">Weezer</div>
                             </div>
                         </div>
